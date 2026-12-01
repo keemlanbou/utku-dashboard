@@ -1,0 +1,11 @@
+# Installed packages and build output (re-created by npm install / builds)
+node_modules/
+dist/
+tauri/node_modules/
+tauri/src-tauri/target/
+tauri/src-tauri/gen/schemas/
+
+# Local, per-computer files
+.DS_Store
+.claude/
+recordings/

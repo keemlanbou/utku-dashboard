@@ -1,0 +1,18 @@
+{
+  "name": "utku-dashboard",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Utku Dashboard - Tauri 2 version (macOS + Windows)",
+  "scripts": {
+    "tauri": "tauri",
+    "vendor": "node scripts/vendor.mjs",
+    "icons": "node scripts/icons.mjs"
+  },
+  "dependencies": {
+    "sortablejs": "^1.15.6"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.9.0",
+    "lucide-static": "^1.84.0"
+  }
+}

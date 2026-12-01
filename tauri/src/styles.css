@@ -1,0 +1,235 @@
+:root {
+    /* ===== DARK MODE (glassy) ===== */
+    --grad:
+        radial-gradient(120% 80% at 12% 8%, rgba(86,108,190,0.55) 0%, transparent 55%),
+        radial-gradient(110% 80% at 88% 12%, rgba(150,74,150,0.45) 0%, transparent 55%),
+        radial-gradient(120% 90% at 85% 88%, rgba(40,118,140,0.50) 0%, transparent 55%),
+        radial-gradient(120% 90% at 8% 94%, rgba(96,64,160,0.45) 0%, transparent 55%),
+        linear-gradient(150deg, rgba(20,22,31,0.85) 0%, rgba(25,27,39,0.85) 55%, rgba(15,18,27,0.85) 100%);
+    --text-main: #f4f6fb;
+    --text-muted: rgba(236,239,248,0.55);
+    --accent: #0a84ff;
+    --glass-bg: rgba(255,255,255,0.07);
+    --glass-border: rgba(255,255,255,0.14);
+    --glass-shadow: 0 8px 24px rgba(0,0,0,0.35), inset 0 1px 1px rgba(255,255,255,0.10);
+    --tile-bg: rgba(255,255,255,0.08);
+    --tile-border: rgba(255,255,255,0.16);
+    --tile-shadow: 0 8px 18px rgba(0,0,0,0.40), inset 0 1px 1px rgba(255,255,255,0.14);
+    --tile-hover-shadow: 0 14px 28px rgba(0,0,0,0.55), inset 0 1px 1px rgba(255,255,255,0.18);
+    --input-bg: rgba(255,255,255,0.06);
+    --input-border: rgba(255,255,255,0.14);
+    --hover-bg: rgba(255,255,255,0.14);
+    --wrapper-border: rgba(255,255,255,0.16);
+    --inset-hi: rgba(255,255,255,0.10);
+    --blur: 9px;
+}
+.light-mode {
+    /* ===== LIGHT MODE (matches the mockup) ===== */
+    --grad:
+        radial-gradient(110% 80% at 14% 12%, rgba(150,200,255,0.90) 0%, transparent 55%),
+        radial-gradient(110% 80% at 90% 6%, rgba(255,184,222,0.90) 0%, transparent 55%),
+        radial-gradient(120% 90% at 86% 82%, rgba(255,226,172,0.90) 0%, transparent 55%),
+        radial-gradient(120% 90% at 6% 92%, rgba(208,182,255,0.90) 0%, transparent 55%),
+        linear-gradient(150deg, rgba(216,237,255,0.85) 0%, rgba(255,225,240,0.85) 45%, rgba(255,244,216,0.85) 75%, rgba(236,225,255,0.85) 100%);
+    --text-main: #1f2733;
+    --text-muted: #6b7480;
+    --accent: #0a84ff;
+    --glass-bg: rgba(255,255,255,0.45);
+    --glass-border: rgba(255,255,255,0.75);
+    --glass-shadow: 0 8px 22px rgba(80,100,150,0.18), inset 0 1px 1px rgba(255,255,255,0.9);
+    --tile-bg: rgba(255,255,255,0.55);
+    --tile-border: rgba(255,255,255,0.85);
+    --tile-shadow: 0 8px 18px rgba(90,110,160,0.20), inset 0 1px 2px rgba(255,255,255,0.95);
+    --tile-hover-shadow: 0 16px 30px rgba(60,80,140,0.28), inset 0 1px 2px rgba(255,255,255,0.95);
+    --input-bg: rgba(255,255,255,0.50);
+    --input-border: rgba(255,255,255,0.80);
+    --hover-bg: rgba(255,255,255,0.70);
+    --wrapper-border: rgba(255,255,255,0.70);
+    --inset-hi: rgba(255,255,255,0.60);
+    --blur: 10px;
+}
+
+html, body { background-color: transparent !important; margin: 0; padding: 0; width: 100%; height: fit-content; overflow: hidden; }
+
+.app-wrapper {
+    background: var(--grad); color: var(--text-main); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    border-radius: 18px; border: 1px solid var(--wrapper-border); box-shadow: none;
+    box-sizing: border-box;
+    width: 100%; height: auto; min-height: 200px; margin: 0;
+    display: flex; flex-direction: column; gap: 20px; padding: 20px;
+    transition: color 0.3s ease;
+    position: relative;
+}
+
+button, input, select, .app-btn, .app-grid, .avatar, .todo-item, .toggle-container, .control-btn, .custom-select, .add-task-btn, .delete-btn, .context-menu, .timer-container, .timer-display {
+    -webkit-app-region: no-drag;
+}
+
+
+.click-shield {
+    display: none; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    z-index: 9000; -webkit-app-region: no-drag; cursor: default; border-radius: 18px;
+}
+
+.window-controls { display: flex; justify-content: space-between; color: var(--text-muted); font-size: 14px; font-weight: bold; }
+.control-btn { cursor: pointer; padding: 4px 9px; border-radius: 7px; transition: color 0.2s, background 0.2s; }
+.control-btn:hover { color: var(--text-main); background: var(--hover-bg); }
+
+/* App Grid */
+.app-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.app-btn {
+    aspect-ratio: 1; background-color: var(--tile-bg); border: 1px solid var(--tile-border);
+    border-radius: 12px; cursor: grab; display: flex; justify-content: center; align-items: center;
+    background-size: 58%; background-repeat: no-repeat; background-position: center; position: relative;
+    box-shadow: var(--tile-shadow);
+    -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+    transition: transform 0.15s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+.app-btn:hover { transform: translateY(-3px) scale(1.04); box-shadow: var(--tile-hover-shadow); z-index: 10; }
+
+.context-menu {
+    position: absolute; background-color: var(--glass-bg);
+    -webkit-backdrop-filter: blur(11px) saturate(160%); backdrop-filter: blur(11px) saturate(160%);
+    border: 1px solid var(--glass-border); border-radius: 12px; box-shadow: var(--glass-shadow); z-index: 9999;
+    display: flex; flex-direction: row; font-size: 16px; padding: 5px; gap: 5px;
+    transform: scale(1);
+    transition: opacity 0.2s, transform 0.2s, visibility 0.2s;
+    transform-origin: center; -webkit-app-region: no-drag !important;
+}
+.context-menu.select-hide { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; transform: scale(0.95); }
+.context-menu div { padding: 8px 12px; cursor: pointer; border-radius: 8px; transition: 0.2s; }
+.context-menu div:hover { background-color: var(--hover-bg); transform: scale(1.1); }
+
+/* To Do List */
+.section-header { display: flex; justify-content: space-between; align-items: center; cursor: pointer; margin-bottom: 10px; -webkit-app-region: no-drag; }
+.section-title { font-size: 14px; color: var(--text-main); font-weight: 700; margin: 0; }
+.collapse-arrow { font-size: 10px; color: var(--text-muted); transition: transform 0.3s; }
+.collapsed-arrow { transform: rotate(-90deg); }
+
+#todoListWrapper { overflow: hidden; display: block; }
+.todo-item { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.checkbox {
+    width: 26px; height: 26px; border-radius: 6px; background: var(--input-bg); border: 1px solid var(--input-border);
+    -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+    cursor: grab; display: flex; justify-content: center; align-items: center; font-size: 13px; color: white; flex-shrink: 0;
+    box-shadow: inset 0 1px 2px var(--inset-hi); transition: 0.2s;
+}
+.completed .checkbox { background: var(--accent); border-color: var(--accent); box-shadow: 0 4px 10px rgba(10,132,255,0.40); }
+
+.input-wrapper { position: relative; flex: 1; display: flex; align-items: center; }
+.todo-input {
+    width: 100%; box-sizing: border-box; background: var(--input-bg); border: 1px solid var(--input-border);
+    -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px);
+    color: var(--text-main); padding: 12px 32px 12px 16px; border-radius: 9px; font-family: inherit; outline: none; font-size: 14px; cursor: grab;
+    box-shadow: inset 0 1px 2px var(--inset-hi); transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+.todo-input::placeholder { color: var(--text-muted); }
+.todo-input:not([readonly]) { cursor: text; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(10,132,255,0.25); }
+.completed .todo-input { text-decoration: line-through; color: var(--text-muted); }
+
+.delete-btn { position: absolute; right: 12px; opacity: 0; color: #ff453a; font-size: 14px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+.todo-item:hover .delete-btn { opacity: 1; }
+.delete-btn:hover { transform: scale(1.2); }
+
+.add-task-btn {
+    font-size: 13px; color: var(--text-muted); cursor: pointer; margin-top: 4px; padding: 8px 14px; transition: 0.2s;
+    display: inline-block; font-weight: 600; background: var(--input-bg); border: 1px solid var(--input-border);
+    -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); border-radius: 8px;
+}
+.add-task-btn:hover { color: var(--text-main); background: var(--hover-bg); }
+
+/* Focus Timer */
+.timer-container {
+    display: flex; align-items: center; justify-content: space-between; background: var(--glass-bg); padding: 13px 14px; border-radius: 12px;
+    border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow);
+    -webkit-backdrop-filter: blur(var(--blur)); backdrop-filter: blur(var(--blur));
+}
+.timer-display { font-size: 24px; font-weight: 800; letter-spacing: 1px; font-variant-numeric: tabular-nums; transition: color 0.3s; outline: none; border-bottom: 1px solid transparent; cursor: text; line-height: 1; color: var(--text-main); }
+.timer-display:focus { border-bottom: 1px solid var(--accent); }
+
+.timer-controls { display: flex; gap: 8px; }
+.timer-btn {
+    position: relative; overflow: hidden;
+    border: none !important; outline: none !important; box-shadow: 0 6px 16px rgba(10,132,255,0.45) !important; -webkit-tap-highlight-color: transparent;
+    width: 35px; height: 35px; min-width: 35px; min-height: 35px; flex-shrink: 0;
+    border-radius: 50%; cursor: pointer; transition: 0.2s; background: var(--accent); color: white;
+    padding: 0 !important; margin: 0; box-sizing: border-box;
+}
+.timer-btn:hover { transform: scale(1.08); }
+.timer-btn svg { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 14px; height: 14px; fill: white; display: block; pointer-events: none; }
+.play-nudge svg { transform: translate(calc(-50% + 1px), -50%); }
+
+@keyframes shake { 0% { transform: translateX(0); } 25% { transform: translateX(-4px); } 50% { transform: translateX(4px); } 75% { transform: translateX(-4px); } 100% { transform: translateX(0); } }
+.timer-red { color: #ff453a; animation: shake 0.4s infinite; }
+
+/* Custom Select */
+.custom-select { position: relative; font-family: inherit; font-size: 14px; user-select: none; z-index: 9991; }
+.select-selected {
+    background-color: var(--glass-bg); color: var(--text-main); padding: 14px 16px; border: 1px solid var(--glass-border);
+    border-radius: 10px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; box-shadow: var(--glass-shadow);
+    -webkit-backdrop-filter: blur(var(--blur)); backdrop-filter: blur(var(--blur));
+}
+
+.select-items {
+    position: absolute; background-color: var(--glass-bg); border: 1px solid var(--glass-border);
+    -webkit-backdrop-filter: blur(12px) saturate(160%); backdrop-filter: blur(12px) saturate(160%);
+    border-radius: 10px; bottom: calc(100% + 8px); left: 0; right: 0; z-index: 99999 !important;
+    overflow: hidden; box-shadow: var(--glass-shadow); display: flex; flex-direction: column;
+    transition: opacity 0.2s, transform 0.2s, visibility 0.2s; transform-origin: bottom center; -webkit-app-region: no-drag !important;
+}
+.select-hide { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; transform: scale(0.95); }
+.select-items div { padding: 12px 16px; cursor: pointer; border-bottom: 1px solid var(--glass-border); width: 100%; box-sizing: border-box; display: block; position: relative; z-index: 99999; -webkit-app-region: no-drag !important; }
+.select-items div:hover { background-color: var(--hover-bg); }
+.volume-container input[type="range"] { width: 100%; margin-top: 14px; accent-color: var(--accent); cursor: pointer; }
+
+/* Footer + Theme toggle */
+.toggle-container {
+    display: flex; justify-content: center; gap: 6px; background: var(--glass-bg); padding: 6px; border-radius: 14px; width: max-content; margin: 0 auto;
+    border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow);
+    -webkit-backdrop-filter: blur(var(--blur)); backdrop-filter: blur(var(--blur));
+}
+.toggle-btn { background: transparent; border: none; color: var(--text-muted); cursor: pointer; font-size: 15px; padding: 6px 14px; border-radius: 10px; transition: 0.2s; }
+.toggle-btn.active { background: var(--hover-bg); color: var(--text-main); box-shadow: inset 0 1px 2px var(--inset-hi); }
+
+.footer {
+    display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; margin-top: auto;
+    background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 14px; box-shadow: var(--glass-shadow); padding: 12px 14px;
+    -webkit-backdrop-filter: blur(var(--blur)); backdrop-filter: blur(var(--blur));
+}
+.avatar { width: 56px; height: 56px; border-radius: 50%; background: var(--input-bg); cursor: pointer; object-fit: cover; transition: 0.2s; border: 2px solid var(--glass-border); }
+.avatar:hover { transform: scale(1.05); }
+.footer-center { text-align: center; font-size: 15px; font-weight: 700; color: var(--text-main); }
+.footer-center span { color: var(--text-muted); display: block; font-size: 12px; font-weight: 500; margin-top: 2px; }
+.footer-right { text-align: right; font-size: 15px; font-weight: 700; color: var(--text-main); }
+.footer-right span { font-size: 12px; font-weight: 500; color: var(--text-muted); display: block; }
+
+/* These used to be inline style="" attributes in index.html (moved here for the strict security policy). */
+#menuClear { color: #ff453a; }
+.timer-title { margin: 16px 0 8px; }
+.radio-title { margin-bottom: 8px; }
+
+/* ===== REAL GLASS =====
+   When native glass is active behind the window (Liquid Glass / vibrancy on macOS,
+   Acrylic on Windows), the page background gets lighter so the blurred desktop shows
+   through. Same colours as above, just less opaque. Without native glass, the
+   original (almost opaque) background above is used unchanged. */
+:root.native-glass {
+    --grad:
+        radial-gradient(120% 80% at 12% 8%, rgba(86,108,190,0.30) 0%, transparent 55%),
+        radial-gradient(110% 80% at 88% 12%, rgba(150,74,150,0.24) 0%, transparent 55%),
+        radial-gradient(120% 90% at 85% 88%, rgba(40,118,140,0.28) 0%, transparent 55%),
+        radial-gradient(120% 90% at 8% 94%, rgba(96,64,160,0.24) 0%, transparent 55%),
+        linear-gradient(150deg, rgba(20,22,31,0.38) 0%, rgba(25,27,39,0.38) 55%, rgba(15,18,27,0.38) 100%);
+}
+:root.native-glass body.light-mode {
+    --grad:
+        radial-gradient(110% 80% at 14% 12%, rgba(150,200,255,0.50) 0%, transparent 55%),
+        radial-gradient(110% 80% at 90% 6%, rgba(255,184,222,0.50) 0%, transparent 55%),
+        radial-gradient(120% 90% at 86% 82%, rgba(255,226,172,0.50) 0%, transparent 55%),
+        radial-gradient(120% 90% at 6% 92%, rgba(208,182,255,0.50) 0%, transparent 55%),
+        linear-gradient(150deg, rgba(216,237,255,0.35) 0%, rgba(255,225,240,0.35) 45%, rgba(255,244,216,0.35) 75%, rgba(236,225,255,0.35) 100%);
+}
+
+/* Windows 11 rounds the blurred window itself with a fixed ~8px radius; match it there. */
+.platform-windows .app-wrapper,
+.platform-windows .click-shield { border-radius: 8px; }

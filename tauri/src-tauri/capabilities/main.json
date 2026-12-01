@@ -1,0 +1,26 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "main-window",
+  "description": "The only things the dashboard page is allowed to ask the native side to do.",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "allow-minimize-window",
+    "allow-close-app",
+    "allow-resize-window",
+    "allow-start-drag",
+    "allow-set-glass-theme",
+    "allow-open-link",
+    "allow-read-clipboard",
+    "allow-show-alert",
+    "allow-notify-timer-done",
+    "allow-prepare-notifications",
+    "allow-export-settings",
+    "allow-import-settings",
+    "allow-confirm-dialog",
+    "allow-pick-app",
+    "allow-launch-app",
+    "allow-pick-image"
+  ]
+}

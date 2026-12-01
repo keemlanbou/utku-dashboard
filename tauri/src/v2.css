@@ -1,0 +1,348 @@
+/* =====================================================================
+   DESIGN V2 (lumabar-inspired). Active while <html> has class "v2".
+   Remove that class (or this file) to get the original design back.
+   A system font · B neutral glass · C recessed panels · D icon-first tiles
+   E edge depth · F tighter type · G calendar-style date
+   ===================================================================== */
+
+/* ---------- dark (default) ---------- */
+:root.v2 {
+    --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; /* A */
+    --hair: 1px;
+    --grad: linear-gradient(180deg, rgba(28,28,32,0.92) 0%, rgba(18,18,22,0.92) 100%);  /* B (no native glass) */
+    --text-main: #f5f5f7;
+    --text-muted: rgba(255,255,255,0.55);
+    --glass-bg: rgba(0,0,0,0.18);               /* C: panels sit *into* the glass */
+    --glass-border: rgba(255,255,255,0.12);
+    --glass-shadow: none;
+    --tile-bg: transparent;
+    --tile-border: rgba(255,255,255,0.10);
+    --tile-shadow: none;
+    --tile-hover-shadow: none;
+    --input-bg: rgba(255,255,255,0.06);         /* fields inside a widget card */
+    --input-border: rgba(255,255,255,0.08);
+    --card-bg: rgba(0,0,0,0.18);                /* widget cards */
+    --card-border: rgba(255,255,255,0.10);
+    --hover-bg: rgba(255,255,255,0.08);
+    --active-bg: rgba(255,255,255,0.12);
+    --wrapper-border: rgba(255,255,255,0.14);
+    --inset-hi: transparent;
+    --menu-bg: rgba(34,34,38,0.92);
+    --edge-depth: inset 0 -10px 24px rgba(0,0,0,0.28), inset 0 10px 24px rgba(255,255,255,0.04); /* E */
+    --day-red: #ff453a;
+}
+/* Hairlines: half a point on Retina screens, 1px elsewhere. */
+@media (min-resolution: 2dppx) { :root.v2 { --hair: 0.5px; } }
+/* B: with real glass behind the window, only a light neutral tint. */
+:root.v2.native-glass { --grad: linear-gradient(180deg, rgba(22,22,26,0.22) 0%, rgba(10,10,14,0.30) 100%); }
+
+/* ---------- light ---------- */
+:root.v2 body.light-mode {
+    --grad: linear-gradient(180deg, rgba(250,250,252,0.92) 0%, rgba(240,240,244,0.92) 100%);
+    --text-main: #1d1d1f;
+    --text-muted: rgba(0,0,0,0.50);
+    --glass-bg: rgba(255,255,255,0.45);
+    --glass-border: rgba(0,0,0,0.07);
+    --glass-shadow: none;
+    --tile-bg: transparent;
+    --tile-border: rgba(0,0,0,0.08);
+    --tile-shadow: none;
+    --tile-hover-shadow: none;
+    --input-bg: rgba(255,255,255,0.62);
+    --input-border: rgba(0,0,0,0.06);
+    --card-bg: rgba(255,255,255,0.40);
+    --card-border: rgba(0,0,0,0.06);
+    --hover-bg: rgba(0,0,0,0.05);
+    --active-bg: rgba(255,255,255,0.85);
+    --wrapper-border: rgba(255,255,255,0.55);
+    --inset-hi: transparent;
+    --menu-bg: rgba(250,250,252,0.94);
+    --edge-depth: inset 0 -10px 24px rgba(0,0,0,0.05), inset 0 10px 24px rgba(255,255,255,0.30);
+}
+:root.v2.native-glass body.light-mode { --grad: linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(245,245,248,0.30) 100%); }
+
+/* ---------- A: system font ---------- */
+:root.v2 .app-wrapper,
+:root.v2 .todo-input,
+:root.v2 .custom-select { font-family: var(--font-ui); -webkit-font-smoothing: antialiased; }
+
+/* ---------- E: window edge ---------- */
+:root.v2 .app-wrapper { border: var(--hair) solid var(--wrapper-border); box-shadow: var(--edge-depth); }
+
+/* ---------- C: recessed panels, hairlines, no drop shadows ---------- */
+:root.v2 .timer-container,
+:root.v2 .select-selected,
+:root.v2 .toggle-container,
+:root.v2 .footer,
+:root.v2 .todo-input,
+:root.v2 .checkbox,
+:root.v2 .add-task-btn {
+    border-width: var(--hair);
+    box-shadow: none;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+:root.v2 .todo-input:not([readonly]) { box-shadow: 0 0 0 2px rgba(10,132,255,0.25); }
+:root.v2 .toggle-btn.active { background: var(--active-bg); box-shadow: none; }
+:root.v2 .avatar { border: var(--hair) solid var(--glass-border); }
+/* Menus float above content, so they stay nearly solid and keep a soft shadow. */
+:root.v2 .context-menu,
+:root.v2 .select-items { background-color: var(--menu-bg); border-width: var(--hair); box-shadow: 0 12px 32px rgba(0,0,0,0.30); }
+:root.v2 .select-items div { border-bottom-width: var(--hair); }
+
+/* ---------- D: icon-first tiles ---------- */
+:root.v2 .app-btn {
+    border-radius: 14px;
+    border: var(--hair) solid var(--tile-border);
+    background-color: transparent;
+    background-size: 72%;
+    box-shadow: none;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+    transition: filter 0.2s cubic-bezier(0,0,0.2,1), background-color 0.2s cubic-bezier(0,0,0.2,1);
+}
+:root.v2 .app-btn.has-icon { border-color: transparent; }          /* the icon is the tile */
+:root.v2 .app-btn:hover { transform: none; box-shadow: none; filter: brightness(1.12); }
+:root.v2 .app-btn:not(.has-icon):hover { background-color: var(--hover-bg); }
+
+/* ---------- F: tighter type ---------- */
+:root.v2 .section-title { font-size: 12px; font-weight: 600; letter-spacing: 0.01em; }
+:root.v2 .todo-input,
+:root.v2 .custom-select { font-size: 13px; }
+:root.v2 .add-task-btn { font-size: 12px; }
+:root.v2 .timer-display { font-weight: 700; letter-spacing: -0.02em; }
+:root.v2 .footer-center span,
+:root.v2 .footer-right span { font-size: 11px; }
+
+
+/* =====================================================================
+   WIDGETS
+   ===================================================================== */
+:root.v2 .app-wrapper { padding: 14px; gap: 0; }
+.widget-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.widget {
+    position: relative; min-width: 0; box-sizing: border-box;
+    background: var(--card-bg); border: var(--hair, 1px) solid var(--card-border);
+    border-radius: 18px; padding: 14px;
+}
+.widget[hidden] { display: none !important; }
+.widget.wide { grid-column: span 2; }
+.widget.small {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; min-height: 96px; padding: 12px;
+}
+.widget[data-widget="apps"] { padding: 12px; }
+:root.v2 .app-grid { gap: 8px; }
+.widget-title { font-size: 12px; font-weight: 600; color: var(--text-main); margin: 0 0 10px; letter-spacing: 0.01em; }
+.widget-caption { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+.big-value { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.1; color: var(--text-main); }
+.cal-day { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; color: var(--day-red, #ff453a); line-height: 1; margin-bottom: 3px; }
+.cal-num { font-size: 30px; font-weight: 500; letter-spacing: -0.02em; line-height: 1; color: var(--text-main); }
+.widget[data-widget="profile"] .avatar { width: 56px; height: 56px; }
+
+/* Inside a card, the timer and radio fields are flat or lightly raised. */
+.widget .timer-container { background: none; border: none; box-shadow: none; padding: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root.v2 .widget .select-selected { background: var(--input-bg); border: var(--hair, 1px) solid var(--input-border); padding: 11px 14px; }
+:root.v2 .widget .volume-container input[type="range"] { margin-top: 12px; }
+:root.v2 .widget .todo-item:last-child { margin-bottom: 8px; }
+
+.empty-hint { display: none; text-align: center; color: var(--text-muted); font-size: 13px; padding: 70px 0; }
+.app-wrapper.is-empty .empty-hint { display: block; }
+
+/* ---------- menus ---------- */
+.menu {
+    position: absolute; z-index: 10000; min-width: 200px; box-sizing: border-box;
+    padding: 5px; border-radius: 12px;
+    background: var(--menu-bg); border: var(--hair, 1px) solid var(--glass-border);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.30);
+    -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%);
+    font-family: var(--font-ui); font-size: 13px; color: var(--text-main);
+    transition: opacity 0.12s, transform 0.12s, visibility 0.12s; transform-origin: top left;
+}
+.menu-item { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 7px; cursor: default; user-select: none; }
+.menu-item:hover { background: var(--accent); color: #fff; }
+.menu-item:hover .menu-hint { color: rgba(255,255,255,0.8); }
+.menu-item.disabled { opacity: 0.4; pointer-events: none; }
+.menu-icon { width: 18px; text-align: center; flex-shrink: 0; }
+.menu-label { flex: 1; white-space: nowrap; }
+.menu-check { font-weight: 700; }
+.menu-hint { color: var(--text-muted); font-size: 12px; margin-left: 10px; }
+.menu-header { font-size: 11px; font-weight: 600; color: var(--text-muted); padding: 6px 10px 3px; user-select: none; }
+.menu-sep { height: 1px; background: var(--glass-border); margin: 4px 6px; }
+
+/* ---------- edit mode ---------- */
+.edit-bar {
+    display: none; align-items: center; justify-content: space-between;
+    font-size: 12px; color: var(--text-muted); padding: 0 2px 12px;
+}
+.editing .edit-bar { display: flex; }
+.edit-bar button {
+    background: var(--accent); color: #fff; border: none; border-radius: 999px;
+    padding: 5px 14px; font: 600 12px var(--font-ui); cursor: pointer;
+}
+.widget-remove {
+    display: none; position: absolute; top: -7px; left: -7px; z-index: 5;
+    width: 22px; height: 22px; padding: 0; border: none; border-radius: 50%;
+    background: rgba(120,120,128,0.95); color: #fff; font: 700 15px/22px var(--font-ui);
+    cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+}
+.editing .widget-remove { display: block; }
+.editing .widget { cursor: grab; animation: widget-wiggle 0.28s ease-in-out infinite alternate; }
+.editing .widget:nth-child(2n) { animation-delay: -0.14s; }
+.editing .widget > *:not(.widget-remove) { pointer-events: none; }   /* no launching apps while editing */
+.editing .widget.sortable-chosen, .editing .widget.sortable-drag { animation: none; }
+.widget.sortable-ghost { opacity: 0.35; }
+@keyframes widget-wiggle { from { transform: rotate(-0.35deg); } to { transform: rotate(0.35deg); } }
+
+/* ---------- compact spacing (fits a 13" MacBook screen) ---------- */
+.widget-grid { gap: 10px; }
+.widget { padding: 12px; }
+.widget.small { min-height: 84px; padding: 10px; }
+.widget-title { margin-bottom: 8px; }
+:root.v2 .todo-item { margin-bottom: 7px; gap: 8px; }
+:root.v2 .todo-input { padding: 9px 30px 9px 12px; border-radius: 8px; }
+:root.v2 .checkbox { width: 24px; height: 24px; }
+:root.v2 .add-task-btn { padding: 6px 12px; margin-top: 2px; }
+:root.v2 .widget .select-selected { padding: 9px 12px; }
+:root.v2 .widget .volume-container input[type="range"] { margin-top: 10px; }
+:root.v2 .timer-btn { width: 32px; height: 32px; min-width: 32px; min-height: 32px; }
+.widget[data-widget="profile"] .avatar { width: 50px; height: 50px; }
+
+/* Only if the screen is shorter than the dashboard: scroll instead of cutting it off.
+   (Otherwise the page never scrolls; a scrollable page makes WebKit paint a faint
+   square behind the rounded corners.) */
+html.too-tall { overflow-y: auto; }
+html::-webkit-scrollbar { display: none; }
+
+/* ---------- modular stream deck (2-15 tiles) ---------- */
+.widget-grid { grid-auto-flow: row dense; }            /* a half-width widget fills any gap */
+.widget[data-widget="apps"].small { display: flex; align-items: center; justify-content: center; min-height: 84px; padding: 12px; }
+:root.v2 .app-grid.compact { grid-template-columns: repeat(2, 64px); }
+.context-menu div.disabled { opacity: 0.3; pointer-events: none; }
+.menu-icon { color: var(--text-main); }
+.menu-item:hover .menu-icon { color: #fff; }
+
+/* =====================================================================
+   ICONS (Lucide line icons) — one family, text colour, 1.75 stroke
+   ===================================================================== */
+.icon { width: 16px; height: 16px; display: block; flex-shrink: 0; }
+:root.v2 { --wx-cloud: #c7c7cc; }
+:root.v2 body.light-mode { --wx-cloud: #8e8e93; }
+
+/* menus */
+.menu-icon { display: flex; justify-content: center; align-items: center; width: 18px; color: var(--text-main); }
+.menu-icon .icon { width: 15px; height: 15px; }
+.menu-item:hover .menu-icon { color: #fff; }
+.menu-check { display: flex; }
+.menu-check .icon { width: 14px; height: 14px; stroke-width: 2.25; }
+
+/* tile menu */
+:root.v2 .context-menu div { display: flex; align-items: center; justify-content: center; padding: 8px 10px; color: var(--text-main); }
+:root.v2 .context-menu .icon { width: 18px; height: 18px; }
+:root.v2 #menuClear { color: #ff453a; }
+
+/* to-do */
+:root.v2 .checkbox .icon { width: 15px; height: 15px; stroke-width: 2.5; color: #fff; }
+:root.v2 .delete-btn { display: flex; align-items: center; }
+:root.v2 .delete-btn .icon { width: 14px; height: 14px; stroke-width: 2.25; }
+
+/* timer: flat accent circle, no glow; grey secondary reset; accent label */
+.widget[data-widget="timer"] .widget-title { color: var(--accent); }
+:root.v2 .timer-btn { box-shadow: none !important; }
+:root.v2 .timer-btn svg { width: 14px; height: 14px; fill: #fff; }
+:root.v2 .timer-btn svg.stroke { fill: none; stroke: #fff; width: 15px; height: 15px; }
+:root.v2 .timer-btn.secondary { background: rgba(255,255,255,0.12); color: var(--text-main); }
+:root.v2 body.light-mode .timer-btn.secondary { background: rgba(0,0,0,0.07); }
+:root.v2 .timer-btn.secondary svg { fill: none; stroke: currentColor; width: 15px; height: 15px; }
+
+/* weather symbol, lightly coloured */
+.weather-value { display: flex; align-items: center; gap: 6px; }
+.wx { width: 24px; height: 24px; stroke-width: 1.9; }
+.wx-sun, .wx-partly, .wx-storm { color: #ffd60a; }
+.wx-partly path:last-child { stroke: var(--wx-cloud); }
+.wx-cloud { color: var(--wx-cloud); }
+.wx-rain { color: #64d2ff; }
+.wx-snow { color: #a9dcff; }
+:root.v2 body.light-mode .wx-sun, :root.v2 body.light-mode .wx-partly, :root.v2 body.light-mode .wx-storm { color: #ff9f0a; }
+:root.v2 body.light-mode .wx-rain { color: #0a84ff; }
+:root.v2 body.light-mode .wx-snow { color: #5ac8fa; }
+
+/* radio: chevron, station list, animated equaliser on the playing station */
+.select-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.select-chevron { color: var(--text-muted); margin-left: 8px; }
+.select-chevron .icon { width: 14px; height: 14px; }
+:root.v2 .select-items div { display: flex; align-items: center; justify-content: space-between; }
+.eq { display: none; color: var(--accent); }
+.eq .icon { width: 15px; height: 15px; stroke-width: 2.25; }
+.select-selected .eq { margin-right: 8px; }
+.select-selected.playing .eq,
+.select-items.playing div.current .eq { display: block; }
+.eq path { transform-box: fill-box; transform-origin: center; }
+.playing .eq path { animation: eq-bounce 0.9s ease-in-out infinite alternate; }
+.playing .eq path:nth-child(2) { animation-delay: -0.3s; }
+.playing .eq path:nth-child(3) { animation-delay: -0.6s; }
+.playing .eq path:nth-child(4) { animation-delay: -0.15s; }
+.playing .eq path:nth-child(5) { animation-delay: -0.45s; }
+.playing .eq path:nth-child(6) { animation-delay: -0.75s; }
+@keyframes eq-bounce { from { transform: scaleY(0.35); } to { transform: scaleY(1); } }
+
+/* =====================================================================
+   TIMER (half-width), lumabar-style controls
+   ===================================================================== */
+.widget[data-widget="timer"].small { align-items: stretch; text-align: left; justify-content: center; }
+.widget[data-widget="timer"] .widget-title { margin-bottom: 4px; }
+.widget[data-widget="timer"] .timer-container { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+:root.v2 .widget[data-widget="timer"] .timer-display { font-size: 24px; }
+:root.v2 .timer-controls { gap: 4px; align-items: center; }
+/* grey circle with a white play/pause (dark text colour in light mode) */
+:root.v2 .timer-btn { width: 36px; height: 36px; min-width: 36px; min-height: 36px; background: rgba(255,255,255,0.12); color: #fff; }
+:root.v2 body.light-mode .timer-btn { background: rgba(0,0,0,0.07); color: #1d1d1f; }
+:root.v2 .timer-btn:hover { transform: none; filter: brightness(1.15); }
+:root.v2 .timer-btn svg { fill: currentColor; width: 15px; height: 15px; }
+:root.v2 .timer-btn svg.stroke { fill: none; stroke: currentColor; }
+/* plain reset icon, no background (like lumabar's skip) */
+.timer-icon-btn {
+    width: 28px; height: 28px; padding: 0; border: none; background: none; cursor: pointer;
+    color: var(--text-main); display: flex; align-items: center; justify-content: center;
+    border-radius: 50%; transition: background-color 0.2s;
+}
+.timer-icon-btn:hover { background: var(--hover-bg); }
+.timer-icon-btn .icon { width: 18px; height: 18px; stroke-width: 2; }
+
+/* =====================================================================
+   WEATHER (full width): now on the left, next 3 days on the right
+   ===================================================================== */
+.wx-wrap { display: flex; align-items: center; gap: 14px; }
+.wx-now { display: flex; align-items: center; gap: 12px; padding-right: 14px; border-right: var(--hair, 1px) solid var(--card-border); }
+.wx-now .widget-caption { margin-top: 2px; }
+.wx-now-temp { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; line-height: 1; color: var(--text-main); }
+.wx-big { width: 38px; height: 38px; stroke-width: 1.8; }
+.wx-days { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; text-align: center; }
+.wx-day { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.wx-day-name { font-size: 12px; color: var(--text-muted); }
+.wx-small { width: 22px; height: 22px; stroke-width: 1.9; }
+.wx-temps { font-size: 13px; white-space: nowrap; }
+.wx-hi { font-weight: 700; color: var(--text-main); margin-right: 4px; }
+.wx-lo { color: var(--text-muted); }
+.wx-sun circle { fill: currentColor; }   /* solid sun disc, like lumabar */
+
+/* =====================================================================
+   VOLUME: icon circle, label, %, thick rounded bar
+   ===================================================================== */
+:root.v2 { --vol-track: rgba(255,255,255,0.14); }
+:root.v2 body.light-mode { --vol-track: rgba(0,0,0,0.08); }
+.volume-container { margin-top: 12px; }
+.volume-row { display: flex; align-items: center; gap: 10px; }
+.vol-icon {
+    width: 30px; height: 30px; padding: 0; border: none; border-radius: 50%; cursor: pointer;
+    background: var(--vol-track); color: var(--text-main);
+    display: flex; align-items: center; justify-content: center;
+}
+.vol-icon .icon { width: 16px; height: 16px; }
+.vol-label { flex: 1; font-size: 13px; font-weight: 600; color: var(--text-main); }
+.vol-pct { font-size: 13px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+:root.v2 .widget .volume-container input.vol-bar {
+    -webkit-appearance: none; appearance: none; display: block;
+    width: 100%; height: 22px; margin: 10px 0 0; border-radius: 999px; cursor: pointer; outline: none;
+    background: linear-gradient(to right, var(--accent) 0 var(--vol, 10%), var(--vol-track) var(--vol, 10%) 100%);
+}
+.vol-bar::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 1px; height: 22px; background: transparent; border: none; }
+.vol-bar::-moz-range-thumb { width: 1px; height: 22px; background: transparent; border: none; }

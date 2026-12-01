@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en" class="v2">
+<head>
+    <meta charset="UTF-8">
+    <title>Utku Dashboard</title>
+    <!-- The security policy (CSP) lives in src-tauri/tauri.conf.json; Tauri adds it to every page. -->
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="v2.css">
+    <script src="vendor/Sortable.min.js"></script>
+    <script src="vendor/icons.js"></script>
+</head>
+<body>
+    <div id="clickShield" class="click-shield"></div>
+
+    <div class="app-wrapper" id="appWrapper">
+        <!-- Shown only in edit mode -->
+        <div class="edit-bar" id="editBar">
+            <span>Drag widgets to reorder</span>
+            <button type="button" id="editDone">Done</button>
+        </div>
+
+        <!-- Every section is a widget. Order and visibility are remembered (see app.js "WIDGETS"). -->
+        <div class="widget-grid" id="widgetGrid">
+            <section class="widget wide" data-widget="apps">
+                <div class="app-grid" id="appGrid"></div>
+            </section>
+
+            <section class="widget wide" data-widget="todo">
+                <h3 class="widget-title">To Do List</h3>
+                <div id="todoContainer"></div>
+                <div class="add-task-btn" id="addTaskBtn">+ Add a Task</div>
+            </section>
+
+            <section class="widget small" data-widget="timer">
+                <h3 class="widget-title">Timer</h3>
+                <div class="timer-container">
+                    <div class="timer-display" id="timerDisplay" contenteditable="true" spellcheck="false">25:00</div>
+                    <div class="timer-controls">
+                        <button class="timer-btn play-nudge" id="timerBtn"
+                                title="Left Click: Play/Pause | Middle Click: Reset | Right Click: presets">
+                            <svg viewBox="0 0 24 24"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.6-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z"/></svg>
+                        </button>
+                        <button class="timer-icon-btn" id="timerReset" title="Reset"><span data-icon="rotate-ccw"></span></button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="widget wide" data-widget="radio">
+                <h3 class="widget-title">Radio Stations</h3>
+                <div class="custom-select" id="radioDropdown">
+                    <div class="select-selected" id="radioSelected"><span class="eq" data-icon="audio-lines"></span><span class="select-label" id="radioLabel">Select Station</span><span class="select-chevron" data-icon="chevron-down"></span></div>
+                    <div class="select-items select-hide" id="radioItems">
+                        <div data-value="stop">None (stop radio)</div>
+                        <div data-value="https://stream.jam.fm/jamfm-live/mp3-192/tunein/">Jamm FM (Berlin)</div>
+                        <div data-value="https://nrj.de/berlin">Energy (Berlin)</div>
+                        <div data-value="https://dispatcher.rndfnk.com/rbb/radioeins/live/mp3/mid?aggregator=tunein">Radio One (Berlin)</div>
+                        <div data-value="https://listen.powerapp.com.tr/powerdance/mpeg/icecast.audio">Power Dance (Istanbul)</div>
+                        <div data-value="https://playerservices.streamtheworld.com/api/livestream-redirect/VIRGIN_RADIO_SC">Virgin Radio (Istanbul)</div>
+                        <div data-value="https://playerservices.streamtheworld.com/api/livestream-redirect/METRO_FM_SC">Metro FM (Istanbul)</div>
+                        <div data-value="https://playerservices.streamtheworld.com/api/livestream-redirect/JOY_FM_SC">Joy FM (Istanbul)</div>
+                    </div>
+                </div>
+                <div class="volume-container">
+                    <div class="volume-row">
+                        <button type="button" class="vol-icon" id="volIcon" title="Mute / unmute"></button>
+                        <span class="vol-label">Volume</span>
+                        <span class="vol-pct" id="volPct">10%</span>
+                    </div>
+                    <input type="range" class="vol-bar" id="volumeSlider" min="0" max="1" step="0.01" value="0.1">
+                </div>
+                <audio id="audioPlayer"></audio>
+            </section>
+
+            <section class="widget small" data-widget="profile">
+                <img src="" class="avatar" id="avatarImg">
+                <span class="widget-caption">made by ai+utku</span>
+            </section>
+
+            <section class="widget small" data-widget="calendar">
+                <div class="cal-day" id="calDay">---</div>
+                <div class="cal-num" id="calNum">--</div>
+                <span class="widget-caption" id="calMonth"></span>
+            </section>
+
+            <section class="widget small" data-widget="clock">
+                <div class="big-value" id="timeStr">--:--</div>
+                <span class="widget-caption" id="clockPlace">Local time</span>
+            </section>
+
+            <section class="widget wide" data-widget="weather">
+                <div class="wx-wrap">
+                    <div class="wx-now">
+                        <span class="wx-now-icon" id="weatherIcon"></span>
+                        <div>
+                            <div class="wx-now-temp" id="weatherTemp">--°</div>
+                            <div class="widget-caption" id="weatherPlace">Today</div>
+                        </div>
+                    </div>
+                    <div class="wx-days" id="weatherDays"></div>
+                </div>
+            </section>
+        </div>
+
+        <div class="empty-hint" id="emptyHint">Right-click to add widgets</div>
+
+        <!-- Right-click menu for a single app tile -->
+        <div id="gridContextMenu" class="context-menu select-hide">
+            <div id="menuSetApp" title="Assign an app" data-icon="app-window"></div>
+            <div id="menuSetImage" title="Custom image" data-icon="image"></div>
+            <div id="menuSetLink" title="Add website link (copy a link first)" data-icon="link"></div>
+            <div id="menuClear" title="Clear this tile" data-icon="trash-2"></div>
+            <div id="menuAddTile" title="Add a tile here" data-icon="plus"></div>
+            <div id="menuRemoveTile" title="Remove this tile" data-icon="minus"></div>
+        </div>
+
+        <!-- Main menu / widget menus (filled in by app.js) -->
+        <div id="menu" class="menu select-hide" role="menu"></div>
+    </div>
+
+    <script src="bridge.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

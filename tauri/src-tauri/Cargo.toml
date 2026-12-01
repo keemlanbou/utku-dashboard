@@ -1,0 +1,41 @@
+[package]
+name = "utku-dashboard"
+version = "2.0.0"
+description = "Utku Dashboard"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# macos-private-api is what lets a window be truly transparent on macOS.
+tauri = { version = "2.13", features = ["macos-private-api"] }
+serde = { version = "1", features = ["derive"] }
+tauri-plugin-opener = "2.7.3"
+tauri-plugin-clipboard-manager = "2.5.0"
+base64 = "0.23.1"
+image = { version = "0.25.10", default-features = false, features = ["png", "jpeg", "gif", "webp", "ico", "bmp"] }
+rfd = { version = "0.18", default-features = false, features = ["xdg-portal", "common-controls-v6"] }
+window-vibrancy = "0.8"
+tauri-plugin-notification = "2.8.1"
+serde_json = "1.0.154"
+raw-window-handle = "0.6"
+
+# Small, fast release builds (smaller installer, less RAM).
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+block2 = "0.6"
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3", features = ["NSWorkspace", "NSImage", "NSImageRep", "NSBitmapImageRep", "NSGraphics", "objc2-core-graphics", "NSView", "NSResponder", "objc2-quartz-core"] }
+objc2-foundation = { version = "0.3", features = ["NSString", "NSData", "NSDictionary", "NSGeometry", "NSError", "NSBundle"] }
+objc2-quartz-core = { version = "0.3", features = ["CALayer"] }
+objc2-user-notifications = { version = "0.3", features = ["UNUserNotificationCenter", "UNNotificationContent", "UNNotificationRequest", "UNNotificationSound", "UNNotification", "UNNotificationTrigger", "block2"] }
+
+[target."cfg(windows)".dependencies]
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_UI_Shell", "Win32_UI_Controls", "Win32_UI_WindowsAndMessaging", "Win32_Graphics_Gdi", "Win32_Storage_FileSystem", "Win32_System_Com", "Win32_Graphics_Dwm"] }
