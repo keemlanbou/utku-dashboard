@@ -13,8 +13,9 @@ Measured on the same Mac (Apple Silicon, macOS 27.2), app idle for 45 seconds af
 | Installed app           | 288 MB         | **4.6 MB**  | 63× smaller |
 | Memory when idle (all processes) | 147 MB | **78 MB** | about half |
 | CPU when idle           | ~0%            | under 1%    | — |
+| Windows installer (.exe) | not measured  | **1.5 MB**  | — |
 
-Windows numbers are added after the first GitHub build (step 7).
+Windows memory is measured during Windows testing.
 
 ## Run and build (on the Mac)
 
