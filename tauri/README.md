@@ -23,7 +23,7 @@ Windows memory is measured during Windows testing.
 cd tauri
 npm install                 # first time only
 npm run tauri dev           # run while developing
-npm run tauri build -- --bundles app,dmg   # release build → src-tauri/target/release/bundle/
+npm run tauri build -- --bundles app,dmg   # release build → src-tauri/target.noindex/release/bundle/
 ```
 
 The Windows installer is built by GitHub Actions (see `.github/workflows`).

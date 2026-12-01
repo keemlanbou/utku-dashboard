@@ -2,7 +2,7 @@
 node_modules/
 dist/
 tauri/node_modules/
-tauri/src-tauri/target/
+tauri/src-tauri/target.noindex/
 tauri/src-tauri/gen/schemas/
 
 # Local, per-computer files

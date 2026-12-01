@@ -1,0 +1,4 @@
+# Build output goes to target.noindex: the ".noindex" ending keeps Spotlight from
+# listing the build copy of the app next to the real one in Applications.
+[build]
+target-dir = "target.noindex"
