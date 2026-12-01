@@ -1,5 +1,10 @@
-# Builds Utku Dashboard 2.0 (the Tauri app in tauri/) for macOS and Windows.
-# Runs on every push to main that changes the app, or by hand (Actions tab → Run workflow).
+# Builds Utku Dashboard 2.0 (the Tauri app in tauri/).
+#
+# Windows: automatically on every push to main that changes the app.
+# macOS:   built on the Mac itself (npm run tauri build) and uploaded to the Release by hand,
+#          because Mac build minutes cost 10x on GitHub. It can still be built here if ever
+#          needed: Actions tab → Build Utku Dashboard → Run workflow → tick "Also build macOS".
+#
 # The installers appear as downloadable "artifacts" at the bottom of each run's page.
 name: Build Utku Dashboard
 
@@ -10,6 +15,11 @@ on:
       - 'tauri/**'
       - '.github/workflows/build.yml'
   workflow_dispatch:
+    inputs:
+      mac:
+        description: 'Also build macOS (uses 10x build minutes)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -25,15 +35,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - name: macOS
-            os: macos-latest            # Apple Silicon
-            args: --bundles app,dmg
-            installer: tauri/src-tauri/target/release/bundle/dmg/*.dmg
-          - name: Windows
-            os: windows-latest
-            args: --bundles nsis
-            installer: tauri/src-tauri/target/release/bundle/nsis/*.exe
+        # Windows always; macOS only when started by hand with "Also build macOS" ticked.
+        include: ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.mac && '[{"name":"Windows","os":"windows-latest","args":"--bundles nsis","installer":"tauri/src-tauri/target/release/bundle/nsis/*.exe"},{"name":"macOS","os":"macos-latest","args":"--bundles app,dmg","installer":"tauri/src-tauri/target/release/bundle/dmg/*.dmg"}]' || '[{"name":"Windows","os":"windows-latest","args":"--bundles nsis","installer":"tauri/src-tauri/target/release/bundle/nsis/*.exe"}]') }}
 
     steps:
       - uses: actions/checkout@v7
