@@ -1,7 +1,7 @@
 # Utku Dashboard 2.0
 
 A small glass dashboard for macOS and Windows, built with [Tauri 2](https://tauri.app).
-One codebase, two apps. The original Electron version (1.5.0) was removed from the project; it is still in the GitHub history (release tag `v2.0.0`, first commit).
+One codebase, two apps. It replaced an earlier Electron version (1.5.0, Windows only).
 
 ## Size and memory (v2.0.0 vs. Electron 1.5.0)
 
