@@ -25,6 +25,12 @@ const IMAGE_EXTENSIONS: &[&str] = &["jpg", "jpeg", "png", "gif", "ico", "webp", 
 // ---------- window ----------
 
 /// The "—" button.
+/// The app's version (from tauri.conf.json), shown at the bottom of the main menu.
+#[tauri::command]
+fn app_version(app: tauri::AppHandle) -> String {
+    app.package_info().version.to_string()
+}
+
 #[tauri::command]
 fn minimize_window(window: WebviewWindow) -> Result<(), String> {
     window.minimize().map_err(|e| e.to_string())
@@ -316,6 +322,7 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![
             glass::set_glass_theme,
+            app_version,
             minimize_window,
             close_app,
             resize_window,

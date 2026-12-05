@@ -157,7 +157,6 @@ button, input, select, .app-btn, .app-grid, .avatar, .todo-item, .toggle-contain
 }
 .timer-btn:hover { transform: scale(1.08); }
 .timer-btn svg { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 14px; height: 14px; fill: white; display: block; pointer-events: none; }
-.play-nudge svg { transform: translate(calc(-50% + 1px), -50%); }
 
 @keyframes shake { 0% { transform: translateX(0); } 25% { transform: translateX(-4px); } 50% { transform: translateX(4px); } 75% { transform: translateX(-4px); } 100% { transform: translateX(0); } }
 .timer-red { color: #ff453a; animation: shake 0.4s infinite; }

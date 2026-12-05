@@ -19,6 +19,7 @@ const timerBtn = document.getElementById('timerBtn');
 const audioPlayer = document.getElementById('audioPlayer');
 const radioSelected = document.getElementById('radioSelected');
 const avatarImg = document.getElementById('avatarImg');
+const profileName = document.getElementById('profileName');
 const isMac = /Mac/i.test(navigator.userAgent) && !/Windows/i.test(navigator.userAgent);
 
 // --- ICONS (Lucide line icons, bundled in vendor/icons.js) ---
@@ -67,7 +68,7 @@ window.addEventListener('drop', (e) => e.preventDefault());
 // Pressing on any empty area hands the drag to the operating system, which moves the window.
 // In edit mode, pressing on a widget drags the widget instead.
 (function () {
-    const interactiveSel = '.app-btn, button, input, select, textarea, .todo-item, .custom-select, .select-items, .context-menu, .menu, .avatar, .add-task-btn, .timer-display, .delete-btn, .volume-container, .click-shield, .edit-bar, [contenteditable="true"]';
+    const interactiveSel = '.app-btn, button, input, select, textarea, .todo-item, .custom-select, .select-items, .context-menu, .menu, .avatar, .add-task-btn, .timer-display, .delete-btn, .profile-name, .volume-container, .click-shield, .edit-bar, [contenteditable="true"]';
     appWrapper.addEventListener('mousedown', (e) => {
         if (e.button !== 0) return;                       // left button only
         if (editing && e.target.closest('.widget')) return; // reordering widgets
@@ -201,6 +202,7 @@ function renderApps() {
     appsWidget.classList.toggle('small', compact);
     appsWidget.classList.toggle('wide', !compact);
     grid.classList.toggle('compact', compact);
+    if (layoutReady) applyLayout();   // half <-> full width changes how the rows fill
     updateWindowSize();
 }
 function saveApps() { localStorage.setItem('saved_apps', JSON.stringify(apps)); renderApps(); }
@@ -360,7 +362,7 @@ let isTimerRunning = false;
 const TIMER_PRESETS = [5, 10, 15, 25, 30];
 
 // Rounded play/pause shapes (like lumabar); the "time's up" state shows a reset arrow.
-const svgPlay = `<svg viewBox="0 0 24 24"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.6-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z"/></svg>`;
+const svgPlay = `<svg viewBox="0 0 24 24"><path d="M6.6 5.14v13.72a1 1 0 0 0 1.52.85l10.6-6.86a1 1 0 0 0 0-1.7L8.12 4.29A1 1 0 0 0 6.6 5.14Z"/></svg>`;
 const svgPause = `<svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.3"/><rect x="14" y="5" width="4" height="14" rx="1.3"/></svg>`;
 const svgReset = `<svg class="stroke" viewBox="0 0 24 24" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="currentColor">${(window.LUCIDE || {})['rotate-ccw'] || ''}</svg>`;
 
@@ -384,7 +386,6 @@ window.toggleTimer = function () {
     if (timeLeft <= 0) { resetTimer(); return; }
     isTimerRunning = !isTimerRunning;
     timerBtn.innerHTML = isTimerRunning ? svgPause : svgPlay;
-    timerBtn.classList.toggle('play-nudge', !isTimerRunning);
     timerDisplay.contentEditable = !isTimerRunning;
 
     if (isTimerRunning) {
@@ -397,7 +398,6 @@ window.toggleTimer = function () {
                 clearInterval(timerInterval); isTimerRunning = false;
                 timerDisplay.classList.add('timer-red');
                 timerBtn.innerHTML = svgReset;
-                timerBtn.classList.remove('play-nudge');
                 notifyTimerDone();
             }
         }, 1000);
@@ -410,7 +410,6 @@ window.resetTimer = function () {
     timeLeft = defaultTime;
     timerDisplay.contentEditable = true;
     timerBtn.innerHTML = svgPlay;
-    timerBtn.classList.add('play-nudge');
     updateTimerDisplay();
 };
 
@@ -607,6 +606,35 @@ async function changeAvatar() {
 function removeAvatar() { avatarImg.src = ''; localStorage.removeItem('user_avatar'); }
 avatarImg.addEventListener('auxclick', (e) => { if (e.button === 1) removeAvatar(); });
 
+// Name under the photo: double-click (or right-click → Change name…) to type it.
+const NAME_MAX = 30;
+const cleanName = (t) => String(t || '').replace(/\s+/g, ' ').trim().slice(0, NAME_MAX);
+function setName(t) {
+    const n = cleanName(t);
+    profileName.textContent = n;
+    if (n) localStorage.setItem('user_name', n); else localStorage.removeItem('user_name');
+}
+profileName.textContent = cleanName(localStorage.getItem('user_name'));
+function editName() {
+    if (editing) return;
+    profileName.contentEditable = 'true';
+    profileName.focus();
+    const range = document.createRange(); range.selectNodeContents(profileName);
+    const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+}
+profileName.addEventListener('dblclick', editName);
+profileName.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); profileName.blur(); }
+    else if (e.key === 'Escape') { profileName.textContent = cleanName(localStorage.getItem('user_name')); profileName.blur(); }
+    else if (e.key.length === 1 && !e.metaKey && !e.ctrlKey && profileName.textContent.length >= NAME_MAX
+             && window.getSelection().isCollapsed) e.preventDefault();
+});
+profileName.addEventListener('paste', (e) => {   // plain text only
+    e.preventDefault();
+    document.execCommand('insertText', false, cleanName(e.clipboardData.getData('text/plain')));
+});
+profileName.addEventListener('blur', () => { profileName.contentEditable = 'false'; setName(profileName.textContent); });
+
 let theme = localStorage.getItem('theme') || 'dark';
 window.setTheme = function (mode) {
     theme = mode === 'light' ? 'light' : 'dark';
@@ -644,33 +672,100 @@ const WIDGETS = {
 };
 const DEFAULT_LAYOUT = ['apps', 'todo', 'timer', 'radio', 'profile', 'calendar', 'clock', 'weather'];
 
+// A layout is a list of widget ids plus GAP entries: an empty half-width space,
+// so a half-width widget can sit on the right with nothing on its left.
+const GAP = 'gap';
+var layoutReady = false;   // var: renderApps() runs before this line
+function cleanLayout(list) {
+    const seen = new Set();
+    return list.slice(0, 40).filter(id => {
+        if (id === GAP) return true;
+        if (typeof id !== 'string' || !(id in WIDGETS) || seen.has(id)) return false;
+        seen.add(id); return true;
+    });
+}
+const widgetEl = (id) => widgetGrid.querySelector(`.widget[data-widget="${id}"]:not(.gap)`);
+const isWide = (id) => id !== GAP && widgetEl(id).classList.contains('wide');
+
+// Layouts saved before empty spaces existed: the grid used to move a half-width
+// widget up into any hole. Put them in that same visible order, once.
+function denseOrder(list) {
+    const rows = [];
+    for (const id of list) {
+        if (isWide(id)) { rows.push([id]); continue; }
+        const hole = rows.find(r => r.length === 1 && !isWide(r[0]));
+        if (hole) hole.push(id); else rows.push([id]);
+    }
+    return rows.flat();
+}
 function loadLayout() {
     try {
         const saved = JSON.parse(localStorage.getItem('widget_layout'));
-        if (Array.isArray(saved)) return [...new Set(saved.filter(id => id in WIDGETS))];
+        if (Array.isArray(saved)) {
+            const list = cleanLayout(saved);
+            return localStorage.getItem('widget_layout_v') === '2' ? list : denseOrder(list);
+        }
     } catch (e) {}
     return DEFAULT_LAYOUT.slice();
 }
 let layout = loadLayout();
-const widgetEl = (id) => widgetGrid.querySelector(`.widget[data-widget="${id}"]`);
+
+// Split the list into rows the way the two-column grid fills them.
+function layoutRows(list) {
+    const rows = []; let cur = [];
+    for (const id of list) {
+        if (isWide(id)) { if (cur.length) rows.push(cur); rows.push([id]); cur = []; }
+        else { cur.push(id); if (cur.length === 2) { rows.push(cur); cur = []; } }
+    }
+    if (cur.length) rows.push(cur);
+    return rows;
+}
+// Keep only the gaps that matter. While editing, every half-filled row gets an empty
+// space to drop into, plus one empty row at the bottom.
+function tidyLayout(list, forEditing) {
+    const rows = layoutRows(list).filter(r => r.some(id => id !== GAP));
+    const out = [];
+    rows.forEach((r, i) => {
+        if (r.length === 1 && !isWide(r[0])) r = [r[0], GAP];
+        const next = rows[i + 1];
+        // "widget, gap" at the end of a row looks the same without the gap
+        // when the next row is full width (or there is none).
+        if (!forEditing && r[1] === GAP && (!next || isWide(next[0]))) r = [r[0]];
+        out.push(...r);
+    });
+    if (forEditing) out.push(GAP, GAP);
+    return out;
+}
 
 function applyLayout() {
+    layout = tidyLayout(layout, false);
+    const shown = tidyLayout(layout, editing);
     for (const id of Object.keys(WIDGETS)) widgetEl(id).hidden = !layout.includes(id);
-    for (const id of layout) widgetGrid.appendChild(widgetEl(id));   // shown widgets, in order
-    appWrapper.classList.toggle('is-empty', layout.length === 0);
+    widgetGrid.querySelectorAll('.widget.gap').forEach(g => g.remove());
+    for (const id of shown) {          // shown widgets and empty spaces, in order
+        let el;
+        if (id === GAP) {
+            el = document.createElement('div');
+            el.className = 'widget small gap';
+            el.dataset.widget = GAP;
+        } else el = widgetEl(id);
+        widgetGrid.appendChild(el);
+    }
+    appWrapper.classList.toggle('is-empty', !layout.some(id => id !== GAP));
     updateWindowSize();
 }
-function saveLayout() { localStorage.setItem('widget_layout', JSON.stringify(layout)); }
+function saveLayout() { localStorage.setItem('widget_layout', JSON.stringify(layout)); localStorage.setItem('widget_layout_v', '2'); }
 
 function addWidget(id) {
     if (!layout.includes(id)) layout.push(id);
-    saveLayout(); applyLayout();
+    applyLayout(); saveLayout();
 }
 function removeWidget(id) {
     if (id === 'timer') resetTimer();     // a hidden timer shouldn't keep counting
     if (id === 'radio') stopRadio();      // nor hidden radio keep playing
-    layout = layout.filter(x => x !== id);
-    saveLayout(); applyLayout();
+    // While editing, the widget leaves an empty space so the others don't move.
+    layout = layout.map(x => x === id ? (editing ? GAP : null) : x).filter(Boolean);
+    applyLayout(); saveLayout();
 }
 
 // Small ⊖ badge on every widget (visible in edit mode only).
@@ -688,10 +783,11 @@ for (const id of Object.keys(WIDGETS)) {
 let editing = false;
 const widgetSortable = window.Sortable ? new Sortable(widgetGrid, {
     animation: 200, forceFallback: true, disabled: true,
+    swap: true, swapClass: 'swap-target',   // drop on a widget or empty space: the two trade places
     draggable: '.widget:not([hidden])', filter: '.widget-remove', preventOnFilter: false,
     onEnd: () => {
         layout = [...widgetGrid.querySelectorAll('.widget:not([hidden])')].map(w => w.dataset.widget);
-        saveLayout(); updateWindowSize();
+        applyLayout(); saveLayout();
     }
 }) : null;
 
@@ -701,7 +797,7 @@ function setEditing(on) {
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     document.documentElement.classList.toggle('editing', on);
     if (widgetSortable) widgetSortable.option('disabled', !on);
-    updateWindowSize();
+    applyLayout();   // show (or hide) the empty spaces
 }
 document.getElementById('editDone').addEventListener('click', () => setEditing(false));
 document.addEventListener('keydown', (e) => {
@@ -715,7 +811,7 @@ document.addEventListener('keydown', (e) => {
 // Exported: web-link tiles, to-dos, theme, volume, widget layout.
 // App tiles stay on each computer (a Mac app path means nothing on Windows).
 // =====================================================================
-const SETTINGS_FORMAT = 1;
+const SETTINGS_FORMAT = 2;   // 2: layout can hold empty spaces ("gap")
 const isHttpUrl = (u) => { try { const x = new URL(u); return x.protocol === 'http:' || x.protocol === 'https:'; } catch (e) { return false; } };
 const faviconFor = (u) => `https://www.google.com/s2/favicons?domain=${new URL(u).hostname}&sz=128`;
 const isSafeImage = (d) => typeof d === 'string' && d.length < 1500000 && /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(d);
@@ -727,23 +823,24 @@ async function exportSettings() {
     });
     const data = {
         app: 'Utku Dashboard', format: SETTINGS_FORMAT, exportedAt: new Date().toISOString(),
-        theme, volume: parseFloat(volEl.value), layout,
+        theme, volume: parseFloat(volEl.value), layout, name: cleanName(localStorage.getItem('user_name')),
         todos: todos.map(t => ({ text: t.text, checked: !!t.checked })),
         tiles: { count: apps.length, links },
     };
     const saved = await window.api.exportSettings(JSON.stringify(data, null, 2));
-    if (saved) alert(`Settings exported.\n\n${links.length} web-link tile(s), ${todos.filter(t => t.text).length} to-do(s), theme, volume and widget layout.\nApp tiles stay on this computer.`);
+    if (saved) alert(`Settings exported.\n\n${links.length} web-link tile(s), ${todos.filter(t => t.text).length} to-do(s), name, theme, volume and widget layout.\nApp tiles stay on this computer.`);
 }
 
 // Read and check every field; anything unexpected is ignored rather than trusted.
 function parseSettings(text) {
     let d;
     try { d = JSON.parse(text); } catch (e) { return null; }
-    if (!d || typeof d !== 'object' || d.app !== 'Utku Dashboard' || d.format !== SETTINGS_FORMAT) return null;
+    if (!d || typeof d !== 'object' || d.app !== 'Utku Dashboard' || (d.format !== 1 && d.format !== SETTINGS_FORMAT)) return null;
     const out = {};
     if (d.theme === 'dark' || d.theme === 'light') out.theme = d.theme;
+    if (typeof d.name === 'string') out.name = cleanName(d.name);
     if (typeof d.volume === 'number' && d.volume >= 0 && d.volume <= 1) out.volume = d.volume;
-    if (Array.isArray(d.layout)) out.layout = [...new Set(d.layout.filter(id => typeof id === 'string' && id in WIDGETS))];
+    if (Array.isArray(d.layout)) out.layout = d.format === 1 ? denseOrder(cleanLayout(d.layout)) : cleanLayout(d.layout);
     if (Array.isArray(d.todos)) {
         out.todos = d.todos.slice(0, 10)
             .filter(t => t && typeof t === 'object')
@@ -767,7 +864,7 @@ async function importSettings() {
     if (!s) { alert("That file isn't an Utku Dashboard settings file."); return; }
     const nLinks = s.tiles ? s.tiles.links.length : 0;
     const ok = await window.api.confirm(
-        `Import these settings?\n\nYour to-dos, theme, volume and widget layout will be replaced, and ${nLinks} web-link tile(s) will be added. App tiles on this computer are kept.`,
+        `Import these settings?\n\nYour to-dos, name, theme, volume and widget layout will be replaced, and ${nLinks} web-link tile(s) will be added. App tiles on this computer are kept.`,
         'Import');
     if (!ok) return;
 
@@ -791,6 +888,7 @@ async function importSettings() {
     if (s.todos) { todos = s.todos.length ? s.todos : [{ text: '', checked: false }, { text: '', checked: false }]; saveTodos(); }
     if (s.volume !== undefined) applyVolume(s.volume, true);
     if (s.theme) setTheme(s.theme);
+    if (s.name !== undefined) setName(s.name);
     if (s.layout) { layout = s.layout; saveLayout(); applyLayout(); }
 }
 
@@ -806,6 +904,11 @@ function openMenu(items, x, y) {
         }
         if (it.header) {
             const h = document.createElement('div'); h.className = 'menu-header'; h.textContent = it.header; menuEl.appendChild(h); continue;
+        }
+        if (it.footer) {
+            const f = document.createElement('div'); f.className = 'menu-footer';
+            for (const line of it.footer) { const l = document.createElement('div'); l.textContent = line; f.appendChild(l); }
+            menuEl.appendChild(f); continue;
         }
         const row = document.createElement('div');
         row.className = 'menu-item' + (it.disabled ? ' disabled' : '');
@@ -838,6 +941,38 @@ function openMenu(items, x, y) {
     clickShield.style.display = 'block';
 }
 
+// --- Version and update check ---
+// Asks GitHub for the newest release; if it's newer, offers to open its download page.
+let appVersion = '';
+window.api.appVersion().then(v => { if (typeof v === 'string') appVersion = v; });
+const RELEASES_API = 'https://api.github.com/repos/keemlanbou/utku-dashboard/releases/latest';
+const RELEASES_PAGE = 'https://github.com/keemlanbou/utku-dashboard/releases/';
+const versionParts = (v) => String(v).replace(/^v/, '').split('.').map(n => parseInt(n, 10) || 0);
+function isNewer(a, b) {      // is version a newer than b?
+    const x = versionParts(a), y = versionParts(b);
+    for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
+    return false;
+}
+async function checkForUpdates() {
+    let rel;
+    try {
+        const r = await fetch(RELEASES_API, { headers: { Accept: 'application/vnd.github+json' }, cache: 'no-store' });
+        if (!r.ok) throw new Error(r.status);
+        rel = await r.json();
+    } catch (e) {
+        alert("Couldn't check for updates.\n\nPlease check your internet connection and try again.");
+        return;
+    }
+    const latest = typeof rel.tag_name === 'string' ? rel.tag_name.replace(/^v/, '').slice(0, 20) : '';
+    if (!latest || !isNewer(latest, appVersion)) {
+        alert(`You're up to date.\n\nUtku Dashboard ${appVersion} is the newest version.`);
+        return;
+    }
+    const page = typeof rel.html_url === 'string' && rel.html_url.startsWith(RELEASES_PAGE) ? rel.html_url : RELEASES_PAGE + 'latest';
+    const ok = await window.api.confirm(`Utku Dashboard ${latest} is available.\n\nYou have ${appVersion}. Open the download page?`, 'Download');
+    if (ok) window.api.openExternal(page);
+}
+
 function mainMenu() {
     const hidden = Object.keys(WIDGETS).filter(id => !layout.includes(id));
     return [
@@ -856,6 +991,9 @@ function mainMenu() {
         '-',
         { icon: 'minus', label: 'Minimize', hint: isMac ? '⌘M' : '', action: () => window.api.minimizeApp() },
         { icon: 'power', label: 'Quit', hint: isMac ? '⌘Q' : 'Alt+F4', action: () => window.api.closeApp() },
+        '-',
+        { icon: 'refresh-cw', label: 'Check for updates…', action: () => checkForUpdates() },
+        { footer: [`Utku Dashboard ${appVersion}`, 'Made by Utku & Claude'] },
     ];
 }
 
@@ -880,6 +1018,7 @@ function widgetMenu(id) {
             '-', remove];
         case 'profile': return [
             { icon: 'image', label: 'Change photo…', action: () => changeAvatar() },
+            { icon: 'pencil', label: 'Change name…', action: () => editName() },
             { icon: 'x', label: 'Remove photo', disabled: !localStorage.getItem('user_avatar'), action: () => removeAvatar() },
             '-', remove];
         case 'weather': return [{ icon: 'refresh-cw', label: 'Refresh', action: () => loadWeather() }, '-', remove];
@@ -892,9 +1031,11 @@ appWrapper.addEventListener('contextmenu', (e) => {
     // A right-click shouldn't leave a text cursor in the timer or a to-do.
     if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
     if (e.target.closest('.menu, .context-menu, .select-items')) return;
-    const w = e.target.closest('.widget');
+    const w = e.target.closest('.widget:not(.gap)');
     if (w && !editing) openMenu(widgetMenu(w.dataset.widget), e.clientX, e.clientY);
     else openMenu(mainMenu(), e.clientX, e.clientY);
 });
 
+layoutReady = true;
 applyLayout();
+saveLayout();

@@ -20,6 +20,7 @@ fn main() {
             "pick_app",
             "launch_app",
             "pick_image",
+            "app_version",
         ]),
     ))
     .expect("failed to run tauri-build");

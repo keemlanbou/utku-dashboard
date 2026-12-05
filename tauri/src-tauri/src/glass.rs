@@ -76,7 +76,35 @@ pub fn apply(window: &WebviewWindow) {
     let _ = window.set_shadow(true);
     round_corners(window);
     let ok = window_vibrancy::apply_acrylic(window, Some(TINT_DARK)).is_ok();
+    if ok {
+        keep_glass_when_inactive(window);
+    }
     ACTIVE.store(ok, Ordering::Relaxed);
+}
+
+/// Windows 11 turns the blurred backdrop into a flat solid colour as soon as the window
+/// isn't the one in front (that's how the system draws inactive windows). Windows decides
+/// this from the "is my frame active?" message it sends the window, so we always answer
+/// "yes, active": the glass stays see-through when you click the desktop or another app.
+/// Only how the frame is painted changes; keyboard focus works exactly as before.
+#[cfg(target_os = "windows")]
+fn keep_glass_when_inactive(window: &WebviewWindow) {
+    use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
+    use windows::Win32::UI::Shell::{DefSubclassProc, SetWindowSubclass};
+    use windows::Win32::UI::WindowsAndMessaging::WM_NCACTIVATE;
+
+    unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM, _id: usize, _data: usize) -> LRESULT {
+        if msg == WM_NCACTIVATE {
+            return unsafe { DefSubclassProc(hwnd, msg, WPARAM(1), lparam) };
+        }
+        unsafe { DefSubclassProc(hwnd, msg, wparam, lparam) }
+    }
+
+    if let Ok(hwnd) = window.hwnd() {
+        unsafe {
+            let _ = SetWindowSubclass(HWND(hwnd.0 as _), Some(proc), 0x5554_4B55, 0);
+        }
+    }
 }
 
 #[cfg(target_os = "windows")]

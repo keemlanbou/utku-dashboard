@@ -15,6 +15,7 @@
         resizeWindow: (width, height) => invoke('resize_window', { width, height }),
         startDrag: () => invoke('start_drag'),
         setGlassTheme: (dark) => invoke('set_glass_theme', { dark }), // -> true if native glass is on
+        appVersion: () => invoke('app_version'),       // -> "2.1.0" (null in a plain browser)
 
         // tiles
         pickApp: () => invoke('pick_app'),            // -> { path, icon } or null

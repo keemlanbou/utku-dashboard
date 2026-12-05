@@ -21,6 +21,7 @@
     "allow-confirm-dialog",
     "allow-pick-app",
     "allow-launch-app",
-    "allow-pick-image"
+    "allow-pick-image",
+    "allow-app-version"
   ]
 }

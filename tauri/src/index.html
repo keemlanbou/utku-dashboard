@@ -36,9 +36,9 @@
                 <div class="timer-container">
                     <div class="timer-display" id="timerDisplay" contenteditable="true" spellcheck="false">25:00</div>
                     <div class="timer-controls">
-                        <button class="timer-btn play-nudge" id="timerBtn"
+                        <button class="timer-btn" id="timerBtn"
                                 title="Left Click: Play/Pause | Middle Click: Reset | Right Click: presets">
-                            <svg viewBox="0 0 24 24"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.6-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z"/></svg>
+                            <svg viewBox="0 0 24 24"><path d="M6.6 5.14v13.72a1 1 0 0 0 1.52.85l10.6-6.86a1 1 0 0 0 0-1.7L8.12 4.29A1 1 0 0 0 6.6 5.14Z"/></svg>
                         </button>
                         <button class="timer-icon-btn" id="timerReset" title="Reset"><span data-icon="rotate-ccw"></span></button>
                     </div>
@@ -73,7 +73,7 @@
 
             <section class="widget small" data-widget="profile">
                 <img src="" class="avatar" id="avatarImg">
-                <span class="widget-caption">made by ai+utku</span>
+                <span class="widget-caption profile-name" id="profileName" data-placeholder="Your name" spellcheck="false" title="Double-click to change your name"></span>
             </section>
 
             <section class="widget small" data-widget="calendar">
