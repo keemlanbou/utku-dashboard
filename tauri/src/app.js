@@ -545,10 +545,28 @@ radioSelected.addEventListener('click', (e) => {
     const isClosed = radioItems.classList.contains('select-hide');
     closeAllMenus();
     if (isClosed) {
+        placeRadioList();
         radioItems.classList.remove('select-hide');
         clickShield.style.display = 'block';
     }
 });
+// The station list opens upwards; if there's no room above (radio widget near the top),
+// it opens downwards instead, and the window grows for a moment if it needs to.
+function placeRadioList() {
+    const gap = 8, margin = 8;
+    const wrap = appWrapper.getBoundingClientRect();
+    const sel = radioSelected.getBoundingClientRect();
+    const listH = radioItems.offsetHeight;           // measurable while hidden (visibility only)
+    const down = sel.top - wrap.top < listH + gap + margin;
+    radioItems.classList.toggle('open-down', down);
+    if (!down) return;
+    const needed = Math.ceil(sel.bottom - wrap.top + gap + listH + margin);
+    if (needed > appWrapper.offsetHeight) {
+        appWrapper.style.minHeight = needed + 'px';
+        menuGrewWindow = true;
+        updateWindowSize();
+    }
+}
 const radioLabel = document.getElementById('radioLabel');
 const stationItems = [...radioItems.querySelectorAll('div[data-value]')];
 stationItems.forEach(item => {

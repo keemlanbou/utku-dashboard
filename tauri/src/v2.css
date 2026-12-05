@@ -88,6 +88,8 @@
 :root.v2 .context-menu,
 :root.v2 .select-items { background-color: var(--menu-bg); border-width: var(--hair); box-shadow: 0 12px 32px rgba(0,0,0,0.30); }
 :root.v2 .select-items div { border-bottom-width: var(--hair); }
+/* station list opening downwards (radio widget near the top of the window) */
+.select-items.open-down { bottom: auto; top: calc(100% + 8px); transform-origin: top center; }
 
 /* ---------- D: icon-first tiles ---------- */
 :root.v2 .app-btn {
