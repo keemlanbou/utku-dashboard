@@ -68,3 +68,7 @@ You'll need [Node.js](https://nodejs.org) and [Rust](https://rustup.rs). Windows
 
 Made by **Utku** & **Claude**.
 Icons: [Lucide](https://lucide.dev) (ISC licence). Drag and drop: [SortableJS](https://sortablejs.github.io/Sortable/) (MIT licence).
+
+## Licence
+
+[PolyForm Noncommercial 1.0.0](LICENSE.md). Anyone may see, download, use, change and share the code for free, for personal use, study, hobby projects, schools and charities. **Selling it or using it commercially is not allowed** without permission from Utku. Please keep the `Required Notice` line when you share it.

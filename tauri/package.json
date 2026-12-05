@@ -1,6 +1,7 @@
 {
   "name": "utku-dashboard",
   "version": "2.1.1",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "private": true,
   "description": "Utku Dashboard - Tauri 2 version (macOS + Windows)",
   "scripts": {

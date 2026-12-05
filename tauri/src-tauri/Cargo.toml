@@ -1,6 +1,7 @@
 [package]
 name = "utku-dashboard"
 version = "2.1.1"
+license = "PolyForm-Noncommercial-1.0.0"
 description = "Utku Dashboard"
 edition = "2021"
 
