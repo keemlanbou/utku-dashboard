@@ -1,6 +1,7 @@
 //! The real glass behind the window: the desktop/wallpaper shows through, blurred.
 //! macOS 26+: Apple's Liquid Glass. Older macOS: classic frosted vibrancy.
-//! Windows 11: Acrylic (system backdrop) with rounded corners. Windows 10: Acrylic.
+//! Windows 11 (22H2+): Acrylic (system backdrop) with rounded corners.
+//! Windows 10 and the first Windows 11 release: plain blur (their Acrylic lags when the window is dragged).
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::{Theme, WebviewWindow};
@@ -75,11 +76,57 @@ pub fn apply(window: &WebviewWindow) {
     // (its own fixed ~8px radius); the page matches that radius on Windows.
     let _ = window.set_shadow(true);
     round_corners(window);
-    let ok = window_vibrancy::apply_acrylic(window, Some(TINT_DARK)).is_ok();
-    if ok {
+    let modern = windows_build() >= MODERN_BACKDROP_BUILD;
+    MODERN.store(modern, Ordering::Relaxed);
+    let ok = apply_windows_glass(window, TINT_DARK);
+    if ok && modern {
         keep_glass_when_inactive(window);
     }
     ACTIVE.store(ok, Ordering::Relaxed);
+}
+
+/// From this Windows build on, the system draws Acrylic itself (smooth while dragging).
+/// Older builds (Windows 10, Windows 11 21H2) only have the old Acrylic, which lags badly
+/// when the window moves, so they get the plain blur instead.
+#[cfg(target_os = "windows")]
+const MODERN_BACKDROP_BUILD: u32 = 22523;
+#[cfg(target_os = "windows")]
+static MODERN: AtomicBool = AtomicBool::new(false);
+
+#[cfg(target_os = "windows")]
+fn apply_windows_glass(window: &WebviewWindow, tint: (u8, u8, u8, u8)) -> bool {
+    if MODERN.load(Ordering::Relaxed) {
+        window_vibrancy::apply_acrylic(window, Some(tint)).is_ok()
+    } else {
+        window_vibrancy::apply_blur(window, Some(tint)).is_ok()
+    }
+}
+
+/// The real Windows build number (e.g. 19045 = Windows 10 22H2, 26100 = Windows 11 24H2).
+#[cfg(target_os = "windows")]
+fn windows_build() -> u32 {
+    #[repr(C)]
+    struct OsVersionInfoW {
+        size: u32,
+        major: u32,
+        minor: u32,
+        build: u32,
+        platform: u32,
+        service_pack: [u16; 128],
+    }
+    #[link(name = "ntdll", kind = "raw-dylib")]
+    extern "system" {
+        fn RtlGetVersion(info: *mut OsVersionInfoW) -> i32;
+    }
+    let mut v = OsVersionInfoW {
+        size: std::mem::size_of::<OsVersionInfoW>() as u32,
+        major: 0,
+        minor: 0,
+        build: 0,
+        platform: 0,
+        service_pack: [0; 128],
+    };
+    if unsafe { RtlGetVersion(&mut v) } == 0 { v.build } else { 0 }
 }
 
 /// Windows 11 turns the blurred backdrop into a flat solid colour as soon as the window
@@ -138,8 +185,8 @@ pub fn set_glass_theme(window: WebviewWindow, dark: bool) -> bool {
     let _ = window.set_theme(Some(if dark { Theme::Dark } else { Theme::Light }));
     #[cfg(target_os = "windows")]
     if ACTIVE.load(Ordering::Relaxed) {
-        // Windows 10 uses the tint; Windows 11 follows the window's dark/light mode set above.
-        let _ = window_vibrancy::apply_acrylic(&window, Some(if dark { TINT_DARK } else { TINT_LIGHT }));
+        // Older Windows uses the tint; Windows 11 follows the window's dark/light mode set above.
+        let _ = apply_windows_glass(&window, if dark { TINT_DARK } else { TINT_LIGHT });
     }
     ACTIVE.load(Ordering::Relaxed)
 }
